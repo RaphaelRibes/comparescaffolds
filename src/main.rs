@@ -1,12 +1,10 @@
 use bio::io::fasta;
-use std::io::{BufReader, Write};
+use std::io::Write;
 use std::fs::File;
-use std::env;
 use std::process::exit;
 use std::collections::HashMap;
 
 use flate2::read::GzDecoder;
-use flate2::Compression;
 
 fn main() {
     let populations = vec!["ESP099", "F11018", "F11023", "F20048", "F20089", "F34065", "F66014", "F66027"];
