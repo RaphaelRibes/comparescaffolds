@@ -9,7 +9,7 @@ use flate2::read::GzDecoder;
 fn main() {
     let populations = vec!["ESP099", "F11018", "F11023", "F20048", "F20089", "F34065", "F66014", "F66027"];
     let output= "./stats.tsv";
-    let ref_contigs: [&str; 42] = [
+    let ref_contigs: [&str; 43] = [
         "MtrunA17Chr0c01_RagTag",
         "MtrunA17Chr0c02_RagTag",
         "MtrunA17Chr0c03_RagTag",
@@ -52,6 +52,7 @@ fn main() {
         "MtrunA17Chr8_RagTag",
         "MtrunA17CP_RagTag",
         "MtrunA17MT_RagTag",
+        "Unknown"
     ];
 
     let mut contig_map: HashMap<&str, [usize; 8]> = HashMap::new();
@@ -62,6 +63,7 @@ fn main() {
 
     for (i, pop) in populations.iter().enumerate() {
         let scaffold_path = format!("/storage/replicated/cirad/projects/GE2POP/2024_AGRODIV/02_results/03_results_on_assembly/03_scaffolds/{}/sorted/{}-M.truncatula.fa.gz", pop, pop);
+        let unknown_path = format!("/storage/replicated/cirad/projects/GE2POP/2024_AGRODIV/02_results/03_results_on_assembly/03_scaffolds/{}/sorted/Unknown.fa.gz", pop);
 
         let scaffold_file = File::open(&scaffold_path).unwrap_or_else(|e| {
             eprintln!("Error opening input file {}: {}", &scaffold_path, e);
@@ -82,6 +84,32 @@ fn main() {
                         sizes[i] += seq_len;
                     } else {
                         eprintln!("Warning: Contig {} not found in reference contigs", contig_name);
+                    }
+                },
+                Err(e) => {
+                    eprintln!("Error reading record: {}", e);
+                }
+            }
+        }
+
+        let unknown_file = File::open(&unknown_path).unwrap_or_else(|e| {
+            eprintln!("Error opening input file {}: {}", &unknown_path, e);
+            exit(1);
+        });
+
+        // Wrap the file reader in a GzDecoder, then a BufReader for efficiency
+        let gz_decoder = GzDecoder::new(unknown_file);
+        let reader = fasta::Reader::new(gz_decoder);
+        for record in reader.records() {
+            match record {
+                Ok(rec) => {
+                    let contig_name = rec.id();
+                    let seq_len = rec.seq().len();
+
+                    if let Some(sizes) = contig_map.get_mut("Unknown") {
+                        sizes[i] += seq_len;
+                    } else {
+                        eprintln!("Warning: Contig Unknown not found in reference contigs");
                     }
                 },
                 Err(e) => {
