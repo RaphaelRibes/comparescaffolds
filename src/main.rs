@@ -1,0 +1,106 @@
+use bio::io::fasta;
+use std::io::{BufReader, Write};
+use std::fs::File;
+use std::env;
+use std::process::exit;
+use std::collections::HashMap;
+
+use flate2::read::GzDecoder;
+use flate2::Compression;
+
+fn main() {
+    let populations = vec!["ESP099", "F11018", "F11023", "F20048", "F20089", "F34065", "F66014", "F66027"];
+    let output= "./stats.tsv";
+    let ref_contigs: [&str; 42] = [
+        "MtrunA17Chr0c01",
+        "MtrunA17Chr0c02",
+        "MtrunA17Chr0c03",
+        "MtrunA17Chr0c04",
+        "MtrunA17Chr0c05",
+        "MtrunA17Chr0c06",
+        "MtrunA17Chr0c07",
+        "MtrunA17Chr0c08",
+        "MtrunA17Chr0c09",
+        "MtrunA17Chr0c10",
+        "MtrunA17Chr0c11",
+        "MtrunA17Chr0c12",
+        "MtrunA17Chr0c13",
+        "MtrunA17Chr0c14",
+        "MtrunA17Chr0c15",
+        "MtrunA17Chr0c16",
+        "MtrunA17Chr0c17",
+        "MtrunA17Chr0c18",
+        "MtrunA17Chr0c19",
+        "MtrunA17Chr0c20",
+        "MtrunA17Chr0c21",
+        "MtrunA17Chr0c22",
+        "MtrunA17Chr0c23",
+        "MtrunA17Chr0c24",
+        "MtrunA17Chr0c25",
+        "MtrunA17Chr0c26",
+        "MtrunA17Chr0c27",
+        "MtrunA17Chr0c28",
+        "MtrunA17Chr0c29",
+        "MtrunA17Chr0c30",
+        "MtrunA17Chr0c31",
+        "MtrunA17Chr0c32",
+        "MtrunA17Chr1",
+        "MtrunA17Chr2",
+        "MtrunA17Chr3",
+        "MtrunA17Chr4",
+        "MtrunA17Chr5",
+        "MtrunA17Chr6",
+        "MtrunA17Chr7",
+        "MtrunA17Chr8",
+        "MtrunA17CP",
+        "MtrunA17MT",
+    ];
+
+    let mut contig_map: HashMap<&str, [usize; 8]> = HashMap::new();
+
+    for &contig_name in ref_contigs.iter() {
+        contig_map.insert(contig_name, [0; 8]);
+    }
+
+    for (i, pop) in populations.iter().enumerate() {
+        let scaffold_path = format!("/storage/replicated/cirad/projects/GE2POP/2024_AGRODIV/02_results/03_results_on_assembly/03_scaffolds/{}/sorted/{}-M.truncatula.fa.gz", pop, pop);
+
+        let scaffold_file = File::open(&scaffold_path).unwrap_or_else(|e| {
+            eprintln!("Error opening input file {}: {}", &scaffold_path, e);
+            exit(1);
+        });
+
+        // Wrap the file reader in a GzDecoder, then a BufReader for efficiency
+        let gz_decoder = GzDecoder::new(scaffold_file);
+        let reader = fasta::Reader::new(gz_decoder);
+
+        for record in reader.records() {
+            match record {
+                Ok(rec) => {
+                    let contig_name = rec.id();
+                    let seq_len = rec.seq().len();
+
+                    if let Some(sizes) = contig_map.get_mut(contig_name) {
+                        sizes[i] += seq_len;
+                    } else {
+                        eprintln!("Warning: Contig {} not found in reference contigs", contig_name);
+                    }
+                },
+                Err(e) => {
+                    eprintln!("Error reading record: {}", e);
+                }
+            }
+        }
+    }
+
+    // Write the results to the output file
+    let mut output_file = File::create(output).unwrap_or_else(|e| {
+        eprintln!("Error creating output file {}: {}", output, e);
+        exit(1);
+    });
+
+    writeln!(output_file, "Contig\tESP099\tF11018\tF11023\tF20048\tF20089\tF34065\tF66014\tF66027").unwrap_or_else(|e| {
+        eprintln!("Error writing to output file {}: {}", output, e);
+        exit(1);
+    });
+}
