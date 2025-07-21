@@ -103,4 +103,15 @@ fn main() {
         eprintln!("Error writing to output file {}: {}", output, e);
         exit(1);
     });
+    for (contig, sizes) in &contig_map {
+        writeln!(output_file, "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            contig,
+            sizes[0], sizes[1], sizes[2], sizes[3],
+            sizes[4], sizes[5], sizes[6], sizes[7]
+        ).unwrap_or_else(|e| {
+            eprintln!("Error writing to output file {}: {}", output, e);
+            exit(1);
+        });
+    }
+    println!("Results written to {}", output);
 }
