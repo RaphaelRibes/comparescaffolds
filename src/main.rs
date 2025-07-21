@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use flate2::read::GzDecoder;
 
 fn main() {
-    let populations = vec!["ESP099", "F11018", "F11023", "F20048", "F20089", "F34065", "F66014", "F66027"];
+    let populations = vec!["ESP099", "F11018", "F11023", "F20048", "F20089", "F34065", "F66014", "F66027", "A17"];
     let output= "./stats.tsv";
     let ref_contigs: [&str; 43] = [
         "MtrunA17Chr0c01_RagTag",
@@ -55,10 +55,10 @@ fn main() {
         "Unknown"
     ];
 
-    let mut contig_map: HashMap<&str, [usize; 8]> = HashMap::new();
+    let mut contig_map: HashMap<&str, [usize; 9]> = HashMap::new();
 
     for &contig_name in ref_contigs.iter() {
-        contig_map.insert(contig_name, [0; 8]);
+        contig_map.insert(contig_name, [0; 9]);
     }
 
     for (i, pop) in populations.iter().enumerate() {
@@ -103,7 +103,6 @@ fn main() {
         for record in reader.records() {
             match record {
                 Ok(rec) => {
-                    let contig_name = rec.id();
                     let seq_len = rec.seq().len();
 
                     if let Some(sizes) = contig_map.get_mut("Unknown") {
@@ -119,21 +118,48 @@ fn main() {
         }
     }
 
+    let reference_path = "/storage/replicated/cirad/projects/GE2POP/REFERENCES/MEDICAGO/truncat/genomeA17v5/MtrunA17r5.0-20161119-ANR.genome.fasta";
+
+    // --- Compute and print the size of each contig in the reference ---
+    println!("Reference contig sizes:");
+    let ref_file = File::open(reference_path).unwrap_or_else(|e| {
+        eprintln!("Error opening reference file {}: {}", reference_path, e);
+        exit(1);
+    });
+    let ref_reader = fasta::Reader::new(ref_file);
+    for record in ref_reader.records() {
+        match record {
+            Ok(rec) => {
+                let contig_name = rec.id();
+                let seq_len = rec.seq().len();
+                if let Some(sizes) = contig_map.get_mut(contig_name) {
+                    sizes[8] += seq_len; // Store size in the last index for reference contigs
+                } else {
+                    eprintln!("Warning: Contig {} not found in contig map", contig_name);
+                }
+            },
+            Err(e) => {
+                eprintln!("Error reading reference record: {}", e);
+            }
+        }
+    }
+    // --- End reference contig size computation ---
+
     // Write the results to the output file
     let mut output_file = File::create(output).unwrap_or_else(|e| {
         eprintln!("Error creating output file {}: {}", output, e);
         exit(1);
     });
 
-    writeln!(output_file, "Contig\tESP099\tF11018\tF11023\tF20048\tF20089\tF34065\tF66014\tF66027").unwrap_or_else(|e| {
+    writeln!(output_file, "Contig\tESP099\tF11018\tF11023\tF20048\tF20089\tF34065\tF66014\tF66027\tA17").unwrap_or_else(|e| {
         eprintln!("Error writing to output file {}: {}", output, e);
         exit(1);
     });
     for (contig, sizes) in &contig_map {
-        writeln!(output_file, "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+        writeln!(output_file, "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
             contig,
             sizes[0], sizes[1], sizes[2], sizes[3],
-            sizes[4], sizes[5], sizes[6], sizes[7]
+            sizes[4], sizes[5], sizes[6], sizes[7], sizes[8]
         ).unwrap_or_else(|e| {
             eprintln!("Error writing to output file {}: {}", output, e);
             exit(1);
