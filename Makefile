@@ -1,4 +1,4 @@
-.PHONY: release clean
+.PHONY: release clean run
 
 release:
 	@echo "Building release version..."
@@ -13,3 +13,8 @@ clean:
 	cargo clean
 	@echo "Cleanup complete."
 
+run: release
+	@echo "Running CompareScaffolds..."
+	./CompareScaffolds
+	pixi run python plot.py
+	@echo "Run complete."

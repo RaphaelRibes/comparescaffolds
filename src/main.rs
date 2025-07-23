@@ -7,51 +7,51 @@ use std::collections::HashMap;
 use flate2::read::GzDecoder;
 
 fn main() {
-    let populations = vec!["ESP099", "F11018", "F11023", "F20048", "F20089", "F34065", "F66014", "F66027", "A17"];
+    let populations = vec!["ESP099", "F11018", "F11023", "F20048", "F20089", "F34065", "F66014", "F66027"];
     let output= "./stats.tsv";
     let ref_contigs: [&str; 43] = [
-        "MtrunA17Chr0c01_RagTag",
-        "MtrunA17Chr0c02_RagTag",
-        "MtrunA17Chr0c03_RagTag",
-        "MtrunA17Chr0c04_RagTag",
-        "MtrunA17Chr0c05_RagTag",
-        "MtrunA17Chr0c06_RagTag",
-        "MtrunA17Chr0c07_RagTag",
-        "MtrunA17Chr0c08_RagTag",
-        "MtrunA17Chr0c09_RagTag",
-        "MtrunA17Chr0c10_RagTag",
-        "MtrunA17Chr0c11_RagTag",
-        "MtrunA17Chr0c12_RagTag",
-        "MtrunA17Chr0c13_RagTag",
-        "MtrunA17Chr0c14_RagTag",
-        "MtrunA17Chr0c15_RagTag",
-        "MtrunA17Chr0c16_RagTag",
-        "MtrunA17Chr0c17_RagTag",
-        "MtrunA17Chr0c18_RagTag",
-        "MtrunA17Chr0c19_RagTag",
-        "MtrunA17Chr0c20_RagTag",
-        "MtrunA17Chr0c21_RagTag",
-        "MtrunA17Chr0c22_RagTag",
-        "MtrunA17Chr0c23_RagTag",
-        "MtrunA17Chr0c24_RagTag",
-        "MtrunA17Chr0c25_RagTag",
-        "MtrunA17Chr0c26_RagTag",
-        "MtrunA17Chr0c27_RagTag",
-        "MtrunA17Chr0c28_RagTag",
-        "MtrunA17Chr0c29_RagTag",
-        "MtrunA17Chr0c30_RagTag",
-        "MtrunA17Chr0c31_RagTag",
-        "MtrunA17Chr0c32_RagTag",
-        "MtrunA17Chr1_RagTag",
-        "MtrunA17Chr2_RagTag",
-        "MtrunA17Chr3_RagTag",
-        "MtrunA17Chr4_RagTag",
-        "MtrunA17Chr5_RagTag",
-        "MtrunA17Chr6_RagTag",
-        "MtrunA17Chr7_RagTag",
-        "MtrunA17Chr8_RagTag",
-        "MtrunA17CP_RagTag",
-        "MtrunA17MT_RagTag",
+        "MtrunA17Chr0c01",
+        "MtrunA17Chr0c02",
+        "MtrunA17Chr0c03",
+        "MtrunA17Chr0c04",
+        "MtrunA17Chr0c05",
+        "MtrunA17Chr0c06",
+        "MtrunA17Chr0c07",
+        "MtrunA17Chr0c08",
+        "MtrunA17Chr0c09",
+        "MtrunA17Chr0c10",
+        "MtrunA17Chr0c11",
+        "MtrunA17Chr0c12",
+        "MtrunA17Chr0c13",
+        "MtrunA17Chr0c14",
+        "MtrunA17Chr0c15",
+        "MtrunA17Chr0c16",
+        "MtrunA17Chr0c17",
+        "MtrunA17Chr0c18",
+        "MtrunA17Chr0c19",
+        "MtrunA17Chr0c20",
+        "MtrunA17Chr0c21",
+        "MtrunA17Chr0c22",
+        "MtrunA17Chr0c23",
+        "MtrunA17Chr0c24",
+        "MtrunA17Chr0c25",
+        "MtrunA17Chr0c26",
+        "MtrunA17Chr0c27",
+        "MtrunA17Chr0c28",
+        "MtrunA17Chr0c29",
+        "MtrunA17Chr0c30",
+        "MtrunA17Chr0c31",
+        "MtrunA17Chr0c32",
+        "MtrunA17Chr1",
+        "MtrunA17Chr2",
+        "MtrunA17Chr3",
+        "MtrunA17Chr4",
+        "MtrunA17Chr5",
+        "MtrunA17Chr6",
+        "MtrunA17Chr7",
+        "MtrunA17Chr8",
+        "MtrunA17CP",
+        "MtrunA17MT",
         "Unknown"
     ];
 
@@ -77,10 +77,10 @@ fn main() {
         for record in reader.records() {
             match record {
                 Ok(rec) => {
-                    let contig_name = rec.id();
+                    let contig_name = rec.id().replace("_RagTag", "");
                     let seq_len = rec.seq().len();
 
-                    if let Some(sizes) = contig_map.get_mut(contig_name) {
+                    if let Some(sizes) = contig_map.get_mut(contig_name.as_str()) {
                         sizes[i] += seq_len;
                     } else {
                         eprintln!("Warning: Contig {} not found in reference contigs", contig_name);
