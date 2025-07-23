@@ -1,6 +1,7 @@
 # CompareScaffolds
 
 This project compares genome assembly scaffold sizes across multiple populations and a reference genome. It processes FASTA files, aggregates contig sizes, and generates summary statistics and plots for comparative genomics.
+It's hardcoded for the AGRODIV project, we'll see if I generalize it later.
 
 ## Features
 
