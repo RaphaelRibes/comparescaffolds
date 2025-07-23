@@ -26,29 +26,13 @@ pixi install
 
 ### 2. Build and Run the Rust Program
 
-To generate `stats.tsv`:
+To compile and run the Rust program that aggregates scaffold sizes and the python program that generates the plot and stats on the plot, use the following command:
 
 ```sh
 make run
 ```
 
-Or manually:
-
-```sh
-cargo run --release
-```
-
-This reads the relevant FASTA files and outputs a tab-separated summary file (`stats.tsv`).
-
-### 3. Plot the Results
-
-Use the provided Python script to generate a bar plot and statistical test results:
-
-```sh
-pixi run python plot.py
-```
-
-This creates `scaffold_comparison_plot.png` and `ttest.tsv` in the current directory.
+This creates `stats.tsv`, `scaffold_comparison_plot.png` and `ttest.tsv` in the current directory.
 
 ## File Structure
 
