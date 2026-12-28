@@ -80,7 +80,7 @@ def create_genome_comparison_plot(filepath='stats.tsv'):
     pop_std_unknown = df_unknown[populations].sum().std()
 
     # Combine the results for plotting
-    plot_labels = chrom_labels + ['Unknown']
+    plot_labels = chrom_labels + ['Somme des\ncontigs\nnon placé']
     pop_means = list(pop_means_chrom) + [pop_mean_unknown]
     pop_stds = list(pop_std_chrom) + [pop_std_unknown]
     # Add a placeholder for the 'Unknown' reference bar, which will not be plotted
@@ -118,7 +118,7 @@ def create_genome_comparison_plot(filepath='stats.tsv'):
     # --- 5. Final Touches and Customization ---
 
     # Set labels, title, and ticks
-    ax.set_ylabel('Assembled Size (Mb)', fontsize=14, fontweight='bold')
+    ax.set_ylabel('Taille (Mb)', fontsize=14)
     ax.set_xticks(x)
     ax.set_xticklabels(plot_labels, fontsize=12)
     ax.legend(fontsize=12)
